@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Tải Wolf Dungeon — Windows</title>
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/kangbao15/wolf-dungeon/main/logo.png" />
   <style>
     :root {
       --bg: #070b14;
@@ -43,7 +44,24 @@
       background: rgba(251, 191, 36, 0.12);
       border: 1px solid rgba(251, 191, 36, 0.3);
     }
-    h1 { margin: 14px 0 8px; font-size: 28px; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 14px 0 8px;
+    }
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 28px;
+    }
     p { margin: 0 0 20px; color: var(--muted); line-height: 1.55; font-size: 14px; }
     .btn {
       width: 100%;
@@ -73,7 +91,14 @@
 <body>
   <main class="card">
     <span class="tag">v1.0.0 · Windows x64</span>
-    <h1>Wolf Dungeon</h1>
+    <div class="brand">
+      <img
+        class="brand-logo"
+        src="https://raw.githubusercontent.com/kangbao15/wolf-dungeon/main/logo.png"
+        alt="Wolf Dungeon logo"
+      />
+      <h1>Wolf Dungeon</h1>
+    </div>
     <p>Bản cài đặt cho Windows. Bấm nút bên dưới để tự tải trực tiếp từ GitHub Release.</p>
 
     <button id="dl-btn" class="btn" type="button">Tải cho Windows (.exe)</button>
@@ -94,7 +119,7 @@
     const RELEASE_PAGE = `https://github.com/${OWNER}/${REPO}/releases/tag/${TAG}`;
     const API_URL = `https://api.github.com/repos/${OWNER}/${REPO}/releases/tags/${TAG}`;
 
-    // Nếu muốn khóa cứng 1 tên file cụ thể, điền vào đây (vd: "Wolf.Dungeon.Setup.1.0.0.exe")
+    // Nếu muốn khóa cứng 1 tên file cụ thể, điền vào đây (vd: "Wolf.Dungeon.Setup.0.1.0.exe")
     const PREFERRED_ASSET_NAME = "";
 
     const btn = document.getElementById("dl-btn");
