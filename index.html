@@ -1,1 +1,168 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tải Wolf Dungeon — Windows</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: #0e1628;
+      --line: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --gold: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 15%, #172554 0%, var(--bg) 65%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    .card {
+      width: min(520px, 100%);
+      padding: 28px;
+      border-radius: 20px;
+      background: rgba(14, 22, 40, 0.92);
+      border: 1px solid var(--line);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+    h1 { margin: 14px 0 8px; font-size: 28px; }
+    p { margin: 0 0 20px; color: var(--muted); line-height: 1.55; font-size: 14px; }
+    .btn {
+      width: 100%;
+      padding: 14px 18px;
+      border: 0;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #04101d;
+      background: linear-gradient(90deg, var(--accent), #818cf8);
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.65; cursor: wait; }
+    .meta {
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .meta a { color: var(--accent); text-decoration: none; }
+    .meta a:hover { text-decoration: underline; }
+    #status { margin-top: 12px; font-size: 13px; color: #cbd5e1; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <span class="tag">v1.0.0 · Windows x64</span>
+    <h1>Wolf Dungeon</h1>
+    <p>Bản cài đặt cho Windows. Bấm nút bên dưới để tự tải trực tiếp từ GitHub Release.</p>
 
+    <button id="dl-btn" class="btn" type="button">Tải cho Windows (.exe)</button>
+    <div id="status"></div>
+
+    <div class="meta">
+      <span id="file-info">Đang kiểm tra gói cài...</span>
+      <a href="https://github.com/kangbao15/wolf-dungeon/releases/tag/v1.0.0" target="_blank" rel="noopener">
+        Xem trang Release
+      </a>
+    </div>
+  </main>
+
+  <script>
+    const OWNER = "kangbao15";
+    const REPO = "wolf-dungeon";
+    const TAG = "v1.0.0";
+    const RELEASE_PAGE = `https://github.com/${OWNER}/${REPO}/releases/tag/${TAG}`;
+    const API_URL = `https://api.github.com/repos/${OWNER}/${REPO}/releases/tags/${TAG}`;
+
+    // Nếu muốn khóa cứng 1 tên file cụ thể, điền vào đây (vd: "Wolf.Dungeon.Setup.1.0.0.exe")
+    const PREFERRED_ASSET_NAME = "";
+
+    const btn = document.getElementById("dl-btn");
+    const statusEl = document.getElementById("status");
+    const fileInfoEl = document.getElementById("file-info");
+
+    let resolvedAsset = null;
+
+    function triggerDownload(url, filename) {
+      const a = document.createElement("a");
+      a.href = url;
+      if (filename) a.download = filename;
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    async function fetchReleaseAsset() {
+      const res = await fetch(API_URL, { headers: { Accept: "application/vnd.github+json" } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const assets = Array.isArray(data.assets) ? data.assets : [];
+      if (!assets.length) return null;
+
+      if (PREFERRED_ASSET_NAME) {
+        return assets.find(x => x.name === PREFERRED_ASSET_NAME) || null;
+      }
+      return (
+        assets.find(x => /setup.*\.exe$/i.test(x.name)) ||
+        assets.find(x => /\.exe$/i.test(x.name)) ||
+        assets[0]
+      );
+    }
+
+    fetchReleaseAsset()
+      .then(asset => {
+        resolvedAsset = asset;
+        if (asset) {
+          const mb = (asset.size / (1024 * 1024)).toFixed(1);
+          fileInfoEl.textContent = `${asset.name} (${mb} MB)`;
+        } else {
+          fileInfoEl.textContent = "Chưa tìm thấy file .exe trong tag v1.0.0";
+        }
+      })
+      .catch(() => {
+        fileInfoEl.textContent = "Sẽ mở Release nếu API giới hạn";
+      });
+
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      statusEl.textContent = "Đang lấy link tải trực tiếp...";
+      try {
+        const asset = resolvedAsset || await fetchReleaseAsset();
+        if (asset && asset.browser_download_url) {
+          triggerDownload(asset.browser_download_url, asset.name);
+          statusEl.textContent = `Đang tải: ${asset.name}`;
+        } else {
+          window.open(RELEASE_PAGE, "_blank", "noopener");
+          statusEl.textContent = "Không thấy file .exe trực tiếp, đã mở trang Release.";
+        }
+      } catch (_) {
+        window.open(RELEASE_PAGE, "_blank", "noopener");
+        statusEl.textContent = "Đã mở trang Release để tải thủ công.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
